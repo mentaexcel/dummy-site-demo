@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>商品管理システム</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 20px;
+      background: #f7f5f0;
+      min-height: 100vh;
+    }
+  </style>
+</head>
+<body>
+
+<div id="product-management-system">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap');
+
+  #product-management-system {
+    --pm-bg: #f7f5f0;
+    --pm-card: #ffffff;
+    --pm-ink: #1f2a24;
+    --pm-sub: #8a948e;
+    --pm-accent: #2f6b4f;
+    --pm-accent-hover: #245540;
+    --pm-line: #e6e2d8;
+    --pm-danger: #b0513f;
+
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 28px 20px;
+    font-family: 'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif;
+    color: var(--pm-ink);
+    background: var(--pm-bg);
+    border-radius: 16px;
+    box-sizing: border-box;
+  }
+  #product-management-system * { box-sizing: border-box; }
+
+  #product-management-system h2 {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    margin: 0 0 4px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  #product-management-system h2::before {
+    content: '';
+    width: 4px;
+    height: 18px;
+    background: var(--pm-accent);
+    border-radius: 2px;
+  }
+  #product-management-system .pm-note {
+    font-size: 12px;
+    color: var(--pm-sub);
+    margin: 0 0 18px;
+  }
+
+  /* ---- 入力フォーム ---- */
+  #product-form {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    background: var(--pm-card);
+    border: 1px solid var(--pm-line);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 24px;
+    box-shadow: 0 1px 3px rgba(31, 42, 36, 0.06);
+  }
+  #product-form .pm-field { display: flex; flex-direction: column; gap: 4px; }
+  #product-form label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--pm-sub);
+    letter-spacing: 0.08em;
+  }
+  #product-form input,
+  #product-form select {
+    width: 100%;
+    padding: 10px 12px;
+    font-size: 15px;
+    font-family: inherit;
+    border: 1.5px solid var(--pm-line);
+    border-radius: 8px;
+    background: #fdfdfb;
+    color: var(--pm-ink);
+    transition: border-color .2s, box-shadow .2s;
+    outline: none;
+  }
+  #product-form input::placeholder { color: #b9c0bb; }
+  #product-form input:focus,
+  #product-form select:focus {
+    border-color: var(--pm-accent);
+    box-shadow: 0 0 0 3px rgba(47, 107, 79, 0.12);
+  }
+  #product-form button {
+    grid-column: 1 / -1;
+    padding: 12px;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    font-family: inherit;
+    background: var(--pm-accent);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background .2s, transform .1s;
+  }
+  #product-form button:hover { background: var(--pm-accent-hover); }
+  #product-form button:active { transform: scale(0.99); }
+
+  @media (max-width: 640px) {
+    #product-form { grid-template-columns: 1fr; }
+  }
+
+  /* ---- 一覧テーブル ---- */
+  #pm-table-card {
+    background: var(--pm-card);
+    border: 1px solid var(--pm-line);
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 1px 3px rgba(31, 42, 36, 0.06);
+  }
+  #pm-table-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 12px;
+  }
+  #pm-table-header h3 {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    margin: 0;
+  }
+  #pm-count {
+    font-size: 12px;
+    color: var(--pm-sub);
+    background: var(--pm-bg);
+    border: 1px solid var(--pm-line);
+    border-radius: 999px;
+    padding: 2px 10px;
+  }
+  #pm-table-scroll { overflow-x: auto; }
+
+  #product-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    min-width: 640px;
+  }
+  #product-table th {
+    text-align: left;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--pm-sub);
+    padding: 8px 10px;
+    border-bottom: 2px solid var(--pm-line);
+    white-space: nowrap;
+  }
+  #product-table td {
+    padding: 10px;
+    border-bottom: 1px solid var(--pm-line);
+    vertical-align: middle;
+  }
+  #product-table tbody tr { animation: pm-fade-in .25s ease; }
+  #product-table tbody tr:hover { background: #faf9f5; }
+  #product-table .pm-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  #product-table th.pm-num { text-align: right; }
+
+  #product-table .pm-cat {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+    background: #eef3ef;
+    color: var(--pm-accent);
+  }
+  #product-table .pm-margin-good { color: var(--pm-accent); font-weight: 700; }
+  #product-table .pm-margin-bad  { color: var(--pm-danger); font-weight: 700; }
+
+  #product-table .pm-del {
+    border: none;
+    background: transparent;
+    color: var(--pm-sub);
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 6px;
+    transition: color .15s, background .15s;
+  }
+  #product-table .pm-del:hover { color: var(--pm-danger); background: rgba(176, 81, 63, 0.08); }
+
+  #pm-empty {
+    color: var(--pm-sub);
+    font-size: 13px;
+    text-align: center;
+    padding: 28px 0;
+    border: 1.5px dashed var(--pm-line);
+    border-radius: 8px;
+    margin-top: 8px;
+  }
+
+  @keyframes pm-fade-in {
+    from { opacity: 0; transform: translateY(-6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+</style>
+
+<h2>商品管理システム</h2>
+<p class="pm-note">商品情報を入力して「登録」を押すと、下の一覧に追加されます</p>
+
+<form id="product-form">
+  <div class="pm-field">
+    <label for="productId">商品ID</label>
+    <input id="productId" required type="text" placeholder="例：P-001" autocomplete="off" />
+  </div>
+  <div class="pm-field">
+    <label for="category">カテゴリー</label>
+    <select id="category" required>
+      <option value="">選択してください</option>
+      <option value="PC機器関連">PC機器関連</option>
+      <option value="事務用品関連">事務用品関連</option>
+      <option value="ツール関連">ツール関連</option>
+      <option value="消耗品関連">消耗品関連</option>
+      <option value="コンサル関連">コンサル関連</option>
+    </select>
+  </div>
+  <div class="pm-field">
+    <label for="name">商品名</label>
+    <input id="name" required type="text" placeholder="例：ワイヤレスマウス" autocomplete="off" />
+  </div>
+  <div class="pm-field">
+    <label for="costPrice">原価（円）</label>
+    <input id="costPrice" required type="number" min="0" placeholder="例：1200" />
+  </div>
+  <div class="pm-field">
+    <label for="unitPrice">単価（円）</label>
+    <input id="unitPrice" required type="number" min="0" placeholder="例：2980" />
+  </div>
+  <div class="pm-field">
+    <label for="supplier">仕入先</label>
+    <input id="supplier" required type="text" placeholder="例：〇〇商事" autocomplete="off" />
+  </div>
+  <button type="submit">登録する</button>
+</form>
+
+<div id="pm-table-card">
+  <div id="pm-table-header">
+    <h3>登録商品一覧</h3>
+    <span id="pm-count">0件</span>
+  </div>
+  <div id="pm-table-scroll">
+    <table id="product-table">
+      <thead>
+        <tr>
+          <th>商品ID</th>
+          <th>カテゴリー</th>
+          <th>商品名</th>
+          <th class="pm-num">原価</th>
+          <th class="pm-num">単価</th>
+          <th class="pm-num">粗利率</th>
+          <th>仕入先</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <div id="pm-empty">まだ商品が登録されていません</div>
+</div>
+
+<script>
+(function () {
+  var form = document.getElementById('product-form');
+  var tbody = document.querySelector('#product-table tbody');
+  var empty = document.getElementById('pm-empty');
+  var count = document.getElementById('pm-count');
+
+  var yen = new Intl.NumberFormat('ja-JP');
+
+  function updateMeta() {
+    var n = tbody.children.length;
+    count.textContent = n + '件';
+    empty.style.display = n === 0 ? 'block' : 'none';
+  }
+
+  function addCell(tr, content, className) {
+    var td = document.createElement('td');
+    if (className) td.className = className;
+    if (content instanceof HTMLElement) {
+      td.appendChild(content);
+    } else {
+      td.textContent = content;
+    }
+    tr.appendChild(td);
+    return td;
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+
+    var productId = form.productId.value.trim();
+    var category  = form.category.value;
+    var name      = form.name.value.trim();
+    var cost      = Number(form.costPrice.value);
+    var price     = Number(form.unitPrice.value);
+    var supplier  = form.supplier.value.trim();
+
+    if (!productId || !name || !supplier) return;
+
+    var tr = document.createElement('tr');
+
+    addCell(tr, productId);
+
+    var badge = document.createElement('span');
+    badge.className = 'pm-cat';
+    badge.textContent = category;
+    addCell(tr, badge);
+
+    addCell(tr, name);
+    addCell(tr, '¥' + yen.format(cost), 'pm-num');
+    addCell(tr, '¥' + yen.format(price), 'pm-num');
+
+    var marginTd;
+    if (price > 0) {
+      var margin = Math.round((price - cost) / price * 100);
+      marginTd = addCell(tr, margin + '%', 'pm-num');
+      marginTd.classList.add(margin >= 0 ? 'pm-margin-good' : 'pm-margin-bad');
+    } else {
+      addCell(tr, '—', 'pm-num');
+    }
+
+    addCell(tr, supplier);
+
+    var del = document.createElement('button');
+    del.type = 'button';
+    del.className = 'pm-del';
+    del.textContent = '×';
+    del.setAttribute('aria-label', name + ' を削除');
+    del.addEventListener('click', function () {
+      tr.remove();
+      updateMeta();
+    });
+    addCell(tr, del);
+
+    tbody.appendChild(tr);
+
+    form.reset();
+    form.productId.focus();
+    updateMeta();
+  });
+
+  updateMeta();
+})();
+</script>
+</div>
+
+</body>
+</html>
